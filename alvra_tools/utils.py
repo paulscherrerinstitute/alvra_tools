@@ -4,6 +4,7 @@ from scipy.special import erf
 from scipy.optimize import curve_fit
 from datetime import datetime
 import colorcet as cc
+from scipy.stats import skewnorm
 
 
 class Fit:
@@ -158,6 +159,18 @@ def estimate_skewed_gaussian_parameters(x,y):
     offset = np.min(np.abs(y))
     alpha = 0
     return (x0, amplitude, sigma, offset, alpha)
+    
+def bifurcated_Gaussian(x, x0, amplitude, sigma_L, sigma_R, offset):
+    sigma = np.where(x <= x0, sigma_L, sigma_R)
+    return offset + amplitude*np.exp(-0.5 * ((x-x0) / sigma) **2)
+    
+def estimate_bifurcated_gaussian_parameters(x,y):
+    x0 = x[np.argmax(np.abs(y))]
+    amplitude = y[np.argmax(np.abs(y))]
+    sigma_L = 0.5 * np.diff(x).mean()
+    sigma_R = 0.5 * np.diff(x).mean() 
+    offset = np.min(np.abs(y)) 
+    return x0, amplitude, sigma_L, sigma_R, offset
 
 
 def three_gaussians(x, h1, c1, w1, h2, c2, w2, h3, c3, w3, offset):
