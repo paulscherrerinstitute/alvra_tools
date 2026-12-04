@@ -368,21 +368,23 @@ def RunSelectorUI(LoadDir):
 
 class DecayFitWidget:
 
-    def __init__(self, plotter, dataplot1, dataplot2, meta):
+    def __init__(self, plotter, dataplot1, dataplot2, meta, dataplot_both=None):
 
         self.plotter = plotter
         self.data = {
             "dataplot1": dataplot1,
             "dataplot2": dataplot2,
         }
+        if dataplot_both is not None:
+            self.data["dataplot_both"] = dataplot_both
         self.meta = meta
 
         # -----------------------------
         # Data selection
         # -----------------------------
         self.data_dropdown = widgets.Dropdown(
-            options=["dataplot1", "dataplot2"],
-            value="dataplot2",
+            options=list(self.data.keys()),
+            value="dataplot1",
             description="Data:",
             style={"description_width": "60px"},
             layout=widgets.Layout(width="200px"),
